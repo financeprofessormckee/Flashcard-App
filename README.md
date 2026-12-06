@@ -166,6 +166,10 @@ GoatCounter ignores `localhost` by default, so counts only register from the dep
 not local dev. The tracking code fails silently if the script is blocked (e.g. by an ad
 blocker), so the app works the same with or without it.
 
+## Accessibility
+
+This activity has been audited against WCAG 2.2 Level AA, and against WCAG 2.1 Level AA including 4.1.1 Parsing. It conforms to both. The full conformance report, with measured contrast ratios and the ADA Title II statement, is in [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
 ## Run locally
 
 JSON files are loaded with `fetch`, which browsers block over the `file://` protocol.
