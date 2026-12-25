@@ -187,6 +187,9 @@ select:disabled {
   position: relative;
   text-align: center;
   font: inherit;
+  /* Cards differ in length. Without this, the browser scrolls the page to follow
+     the re-centered text, which slides the buttons under a waiting finger. */
+  overflow-anchor: none;
 }
 
 .card:disabled {
@@ -199,15 +202,23 @@ select:disabled {
   font-weight: 500;
 }
 
-.card__side {
+.card__meta {
   position: absolute;
   top: 0.75rem;
+  left: 1rem;
   right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
   font-weight: 700;
+}
+
+.card__side {
+  margin-left: auto;
 }
 
 /* Button groups */
@@ -216,6 +227,13 @@ select:disabled {
   flex-wrap: wrap;
   gap: 0.6rem;
   margin-bottom: 0.85rem;
+}
+
+.btn-group__label {
+  flex: 1 1 100%;
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
 }
 
 .btn-group--utility {
@@ -319,6 +337,14 @@ button:disabled {
 
 .footer__hint {
   font-size: 0.8rem;
+}
+
+/* Phones: tall enough for the longest answers, so flipping a card never moves
+   the buttons and a second tap on "Next" can't rate the next card unread. */
+@media (max-width: 559.98px) {
+  .card {
+    min-height: 370px;
+  }
 }
 
 /* Wider screens: dropdowns side by side */

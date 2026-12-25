@@ -41,8 +41,8 @@
     },
     {
       "id": "m7-card-011",
-      "front": "If an investment has E[R] = 10% and standard deviation = 12.73%, what range contains most outcomes assuming an approximately normal distribution?",
-      "back": "Most outcomes are within one standard deviation: 10% - 12.73% to 10% + 12.73%, or -2.73% to 22.73%."
+      "front": "If an investment has E[R] = 10% and standard deviation = 12.73%, what range contains about 68% of outcomes, assuming an approximately normal distribution?",
+      "back": "About 68% of outcomes are within one standard deviation: 10% - 12.73% to 10% + 12.73%, or -2.73% to 22.73%."
     },
     {
       "id": "m7-card-012",

@@ -95,7 +95,7 @@
 
     {
       "id": "m5-card-020",
-      "front": "In the coupon bond pricing formula, what do C, r, n, and FV represent?",
+      "front": "In the coupon bond pricing formula P0 = (C / r) x [1 - 1 / (1 + r)^n] + FV / (1 + r)^n, what do C, r, n, and FV represent?",
       "back": "C is the coupon payment per period, r is the YTM per period, n is the number of periods to maturity, and FV is the par value."
     },
     {
@@ -106,7 +106,7 @@
     {
       "id": "m5-card-022",
       "front": "What discount rate should be used for corporate bonds with default risk?",
-      "back": "For corporate bonds, add a credit spread to the discount rate to account for default risk."
+      "back": "Use the default-free (Treasury) rate for the same maturity plus a credit spread to account for default risk."
     },
     {
       "id": "m5-card-023",
@@ -143,12 +143,12 @@
     {
       "id": "m5-card-032",
       "front": "What determines whether a bond sells at a premium, par, or discount?",
-      "back": "The relationship between the coupon rate and YTM determines whether the bond sells at a premium, par, or discount."
+      "back": "The coupon rate compared with the YTM. The bond sells at a premium if the coupon rate is above the YTM, at par if they are equal, and at a discount if the coupon rate is below the YTM."
     },
     {
       "id": "m5-card-033",
-      "front": "What kind of interest rate risk do longer-maturity bonds have?",
-      "back": "Longer-maturity bonds have greater interest rate risk."
+      "front": "Do longer-maturity bonds have more or less interest rate risk than shorter-maturity bonds?",
+      "back": "Longer-maturity bonds have more interest rate risk."
     },
     {
       "id": "m5-card-034",

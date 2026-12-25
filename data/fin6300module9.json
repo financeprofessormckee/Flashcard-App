@@ -5,7 +5,7 @@
     { "id": "m9-card-001", "front": "What is cost of capital?", "back": "Cost of capital is the rate of return a firm must pay to attract and retain each source of financing." },
     { "id": "m9-card-002", "front": "How does WACC connect capital structure to capital budgeting?", "back": "WACC is the discount rate, r, used in the NPV formula for evaluating projects." },
 
-    { "id": "m9-card-004", "front": "In the WACC formula, what do wd, we, and wp represent?", "back": "They are the weights of debt, common equity, and preferred stock in the firm's capital structure. The weights sum to 1." },
+    { "id": "m9-card-004", "front": "In the WACC formula WACC = wd x rd x (1 - T) + wp x rp + we x re, what do wd, we, and wp represent?", "back": "They are the weights of debt, common equity, and preferred stock in the firm's capital structure. The weights sum to 1." },
     { "id": "m9-card-005", "front": "Should WACC use market value weights or book value weights?", "back": "WACC weights should be based on market values, not book values." },
     { "id": "m9-card-006", "front": "If a firm has no preferred stock, what value is used for its weight in the WACC formula?", "back": "If preferred stock is absent, wp = 0." },
     { "id": "m9-card-007", "front": "Why is WACC not usually a simple average of financing costs?", "back": "Each component's influence should be based on its weight in the firm's capital structure, not counted equally." },

@@ -75,7 +75,7 @@ async function checkProgress() {
   equal(JSON.parse(storage.get(progressKey)).confidence, { a: 'easy', b: 'medium', c: 'hard' },
     'Ratings are saved by card ID');
 
-  // Unrated d stays in the same group as medium b, in module order.
+  // Unrated d stays with medium b, in module order.
   for (const [order, sequence] of [
     ['hard', 'cbda'], ['medium', 'bdca'], ['easy', 'abdc'], ['off', 'abcd'],
   ]) {
@@ -322,6 +322,7 @@ async function openPage({ storage = new Map(), files = {}, dark = false, random 
     controls,
     card: () => [text('cardText'), text('cardSide'), text('statusPosition')],
     ratings: () => ratings(elements),
+    rating: () => text('cardRating'),
     theme: () => [root.getAttribute('data-theme'), text('themeToggle').replace(/^\W+/, ''),
       elements.themeToggle.getAttribute('aria-pressed')],
     working: () => controls.filter(id => !elements[id].disabled),
@@ -408,9 +409,9 @@ async function checkControls() {
   equal(page.card(), ['c', 'Question', 'Card 3 of 5'], 'Previous moves back');
   equal(page.ratings(), ['Easy: 1', 'Medium: 1', 'Hard: 1'], 'Each rating is counted once');
 
-  // b is medium, c easy and d hard. Unrated a and e sort with medium.
+  // b is medium, c easy and d hard. Unrated a and e sort with medium, but after it under Medium first.
   for (const [label, order] of [
-    ['Hardest first', 'dabec'], ['Medium first', 'abedc'], ['Easiest first', 'cabed'], ['No sorting', 'abcde'],
+    ['Hardest first', 'dabec'], ['Medium first', 'baedc'], ['Easiest first', 'cabed'], ['No sorting', 'abcde'],
   ]) {
     page.click('nextBtn');
     await page.choose('sortOrder', label);
@@ -457,14 +458,137 @@ async function checkQuestionFirst() {
     equal(page.card()[1], 'Question', name + ' shows a question, not an answer');
   }
 
-  // In a sorted deck a rating can move the card, and another card takes its place.
+  // In a sorted deck a rating can move the card, but not until the student leaves it.
   const page = await openDeck();
   await page.choose('sortOrder', 'Hardest first');
   page.click('flipBtn');
   page.click('hardBtn');
   equal(page.card(), ['a answer', 'Answer', 'Card 1 of 5'], 'A rated card that keeps its place stays on its answer');
   page.click('easyBtn');
-  equal(page.card(), ['b', 'Question', 'Card 1 of 5'], 'A card that takes its place shows a question, not an answer');
+  equal(page.card(), ['a answer', 'Answer', 'Card 1 of 5'], 'A rated card stays on screen when its rating will move it');
+  page.click('nextBtn');
+  equal(page.card(), ['b', 'Question', 'Card 1 of 5'], 'The card that takes its place shows a question, not an answer');
+}
+
+// Rating cards in a sorted deck never makes Next or Previous pass over one.
+async function checkSortedStudy() {
+  const ids = 'abcdefghijklmnopqrstuvwxyzABCDE';
+  const files = { 'data/one.json': deck(ids) };
+  const page = await openDeck({ files });
+  [...ids].forEach((id, i) => {
+    page.click(i % 3 || i === 30 ? 'mediumBtn' : 'hardBtn');
+    page.click('nextBtn');
+  });
+  equal(page.ratings(), ['Easy: 0', 'Medium: 21', 'Hard: 10'], 'Ten cards of 31 are rated Hard');
+  await page.choose('sortOrder', 'Hardest first');
+  let seen = '';
+  for (let i = 0; i < 10; i++) {
+    seen += page.card()[0];
+    for (const id of ['flipBtn', 'easyBtn', 'nextBtn']) page.click(id);
+  }
+  equal(seen, 'adgjmpsvyB', 'Easing each Hard card still shows all ten');
+  equal(page.ratings(), ['Easy: 10', 'Medium: 21', 'Hard: 0'], 'Each of the ten was rated once');
+
+  // Unrated a to e, hardest first: rate c Hard, which moves it to the front once the student leaves it.
+  for (const [button, card, order] of [
+    ['nextBtn', ['d', 'Question', 'Card 4 of 5'], 'decab'],
+    ['prevBtn', ['b', 'Question', 'Card 3 of 5'], 'bdeca'],
+  ]) {
+    const small = await openDeck();
+    await small.choose('sortOrder', 'Hardest first');
+    small.click('nextBtn');
+    small.click('nextBtn');
+    small.click('hardBtn');
+    equal(small.card(), ['c', 'Question', 'Card 3 of 5'], 'A newly Hard card waits for the student to move on');
+    const later = await openPage({ storage: new Map(small.storage) });
+    for (const visit of [small, later]) {
+      equal([visit.card(), visit.chosen('sortOrder')], [['c', 'Question', 'Card 3 of 5'], 'hard'],
+        'Leaving before moving on comes back to the rated card');
+      visit.click(button);
+      equal([visit.card(), visit.walk()], [card, order], button + ' shows the neighbor, in the new order');
+    }
+  }
+}
+
+// A shuffled deck, and the place in it, outlast a visit.
+async function checkShuffledStudy() {
+  const page = await openDeck({ random: seeded() });
+  page.click('shuffleBtn');
+  const order = page.walk();
+  page.click('nextBtn');
+  page.click('nextBtn');
+  page.click('hardBtn');
+  const place = [order[2], 'Question', 'Card 3 of 5'];
+  const fromHere = order.slice(2) + order.slice(0, 2);
+  const later = await openPage({ storage: new Map(page.storage) });
+  equal([later.card(), later.walk()], [place, fromHere], 'Reopening the page keeps the shuffled order and the card');
+  await page.choose('moduleSelect', 'Module 2');
+  equal(page.walk(), 'xyz', 'Another module is not shuffled');
+  await page.choose('moduleSelect', 'Module 1');
+  equal([page.card(), page.walk()], [place, fromHere], 'Coming back from another module keeps them too');
+
+  await page.choose('sortOrder', 'Hardest first');
+  equal('order' in JSON.parse(page.storage.get(progressKey)), false, 'A sorted deck needs no saved order');
+  page.click('shuffleBtn');
+  equal(page.chosen('sortOrder'), 'off', 'Shuffling a sorted deck turns the sorting off');
+  page.click('hardBtn');
+  const reshuffled = page.walk();
+  equal((await openPage({ storage: page.storage })).walk(), reshuffled, 'Ratings do not re-sort a deck shuffled after sorting');
+  page.click('resetBtn');
+  equal(page.walk(), 'abcde', 'Reset module clears the saved order');
+  equal((await openPage({ storage: page.storage })).walk(), 'abcde', 'and it stays cleared');
+
+  // Saved orders that no longer match the deck, or were damaged, still open every card once.
+  for (const [saved, card, walk, message] of [
+    [{ order: ['e', 'gone', 'c', 'a'], lastIndex: 2 }, ['c', 'Question', 'Card 2 of 5'], 'cabde',
+      'A removed card drops out, new cards go last and the place is kept'],
+    [{ order: ['e', 'd', 'gone'], lastIndex: 2 }, ['a', 'Question', 'Card 3 of 5'], 'abced',
+      'If the saved card is gone, the position is kept'],
+    [{ order: ['e', 'e', 7, null, 'b'], lastIndex: 0 }, ['e', 'Question', 'Card 1 of 5'], 'ebacd',
+      'Repeated and unknown ids are ignored'],
+    [{ order: 'edcba', lastIndex: 1 }, ['b', 'Question', 'Card 2 of 5'], 'bcdea', 'An order that is not a list is ignored'],
+    [{ order: [], lastIndex: 1 }, ['b', 'Question', 'Card 2 of 5'], 'bcdea', 'An empty order is ignored'],
+    [{ lastIndex: 1 }, ['b', 'Question', 'Card 2 of 5'], 'bcdea', 'A save from before orders were kept opens as it did'],
+    [{ order: ['x'], sortOrder: 'hard', confidence: { c: 'hard' }, lastIndex: 0 }, ['c', 'Question', 'Card 1 of 5'], 'cabde',
+      'With no usable order, the saved sorting applies'],
+  ]) {
+    const storage = new Map([[progressKey, JSON.stringify({ confidence: {}, sortOrder: 'off', ...saved })]]);
+    const opened = await openDeck({ storage });
+    equal([opened.card(), opened.walk()], [card, walk], message);
+  }
+}
+
+// The page says what the ratings are for and shows each card's own.
+async function checkRatingLabels() {
+  const page = await openPage();
+  equal(page.rating(), '', 'No rating is shown before a module opens');
+  await page.choose('courseSelect', 'Alpha 101');
+  await page.choose('moduleSelect', 'Module 1');
+  equal(page.rating(), 'Not rated', 'An unrated card says so');
+  for (const [id, label] of [['easyBtn', 'Rated Easy'], ['mediumBtn', 'Rated Medium'], ['hardBtn', 'Rated Hard']]) {
+    page.click(id);
+    equal(page.rating(), label, 'The card shows its new rating at once');
+  }
+  page.click('flipBtn');
+  equal(page.rating(), 'Rated Hard', 'The answer side shows the rating too');
+  page.click('nextBtn');
+  equal(page.rating(), 'Not rated', 'The next card shows its own rating');
+  page.click('prevBtn');
+  equal(page.rating(), 'Rated Hard', 'Going back shows the first card\'s rating again');
+  page.click('resetBtn');
+  equal(page.rating(), 'Not rated', 'Reset module clears it');
+  await page.choose('courseSelect', 'Beta 202');
+  equal(page.rating(), '', 'A message is not a card, so it has no rating');
+
+  equal(/<section[^>]*aria-labelledby="ratingLabel">\s*<p id="ratingLabel"[^>]*>Rate your confidence on this card<\/p>/.test(html), true,
+    'The rating buttons have a visible label, which also names their group');
+  equal(/Keyboard:.*After using a menu or button, first click a blank part of the page or move to the card with Tab or Shift\+Tab\./.test(html),
+    true, 'The keyboard line says how to leave a menu or button');
+  // Below 560px a flip must not move the buttons; the layout itself is checked in a browser.
+  equal(/@media \(max-width: 559\.98px\) \{\s*\.card \{\s*min-height: 370px;/.test(read('styles.css')), true,
+    'Phones keep a card height that fits every answer');
+  equal(/\n\.card \{[^}]*overflow-anchor: none;/.test(read('styles.css').replace(/\r/g, '')), true,
+    'The page does not scroll by itself when the card text changes');
 }
 
 // From the module's own order, a fair shuffle deals the 3 x 2 x 1 = 6 orders of three cards equally often:
@@ -516,7 +640,7 @@ async function checkComingBack() {
     ['Easiest first', () => page.choose('sortOrder', 'Easiest first'), at('e', 1), 'easy'],
     ['No sorting', () => page.choose('sortOrder', 'No sorting'), at('a', 1), 'off'],
     ['Next', () => page.click('nextBtn'), at('b', 2), 'off'],
-    ['Shuffle', () => page.click('shuffleBtn'), at('a', 1), 'off'],
+    ['Shuffle', () => page.click('shuffleBtn'), at('d', 1), 'off'],
     ['choosing only a course', () => page.choose('courseSelect', 'Beta 202'), pickModule, 'off'],
   ]) {
     await take();
@@ -678,6 +802,9 @@ async function checkPublishedDecks() {
   await checkEmptyModule();
   await checkControls();
   await checkQuestionFirst();
+  await checkSortedStudy();
+  await checkShuffledStudy();
+  await checkRatingLabels();
   await checkShuffle();
   await checkTheme();
   await checkComingBack();

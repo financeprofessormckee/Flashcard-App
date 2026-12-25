@@ -12,12 +12,15 @@ const THEME_KEY = `${STORAGE_PREFIX}:theme`;
 const LAST_SESSION_KEY = `${STORAGE_PREFIX}:lastSession`;
 
 // Sort-order priority ranks: lower sorts first. Unrated cards ("undefined")
-// are always bucketed with "medium" since they're unproven either way.
+// are bucketed with "medium" since they're unproven either way, except under
+// "Medium first", which has to open on the cards the student rated Medium.
 const SORT_RANKS = {
   hard:   { hard: 0, medium: 1, undefined: 1, easy: 2 },
-  medium: { medium: 0, undefined: 0, hard: 1, easy: 2 },
+  medium: { medium: 0, undefined: 1, hard: 2, easy: 3 },
   easy:   { easy: 0, medium: 1, undefined: 1, hard: 2 },
 };
+
+const RATING_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 const state = {
   courses: [],
@@ -30,6 +33,9 @@ const state = {
   isFlipped: false,
   confidence: new Map(), // cardId -> "easy" | "medium" | "hard"
   sortOrder: "off", // "off" | "hard" | "medium" | "easy"
+  // True when the module order and ratings can't rebuild the deck order: after
+  // a shuffle, or while a re-sort waits for the student to leave the rated card.
+  customOrder: false,
 };
 
 // Cached DOM references.
@@ -39,7 +45,7 @@ function cacheElements() {
   const ids = [
     "themeToggle", "courseSelect", "moduleSelect",
     "statusPosition", "statusEasy", "statusMedium", "statusHard",
-    "card", "cardText", "cardSide",
+    "card", "cardText", "cardRating", "cardSide",
     "prevBtn", "flipBtn", "nextBtn",
     "easyBtn", "mediumBtn", "hardBtn",
     "shuffleBtn", "sortOrder", "resetBtn",
@@ -189,7 +195,7 @@ async function selectModule(moduleId) {
 
   loadProgress();
   el.sortOrder.value = state.sortOrder;
-  if (state.sortOrder !== "off") {
+  if (state.sortOrder !== "off" && !state.customOrder) {
     state.cards = applySortOrder(state.fullCards, state.sortOrder);
   }
   saveLastSession(state.currentCourse.id, moduleId);
@@ -206,6 +212,7 @@ function resetDeckState() {
   state.isFlipped = false;
   state.confidence = new Map();
   state.sortOrder = "off";
+  state.customOrder = false;
   el.sortOrder.value = "off";
   updateStatus();
 }
@@ -214,6 +221,7 @@ function resetDeckState() {
 
 function showCardMessage(message) {
   el.cardText.textContent = message;
+  el.cardRating.textContent = "";
   el.cardSide.textContent = "";
 }
 
@@ -226,6 +234,8 @@ function renderCard() {
   const card = state.cards[state.currentIndex];
   el.cardText.textContent = state.isFlipped ? card.back : card.front;
   el.cardSide.textContent = state.isFlipped ? "Answer" : "Question";
+  const rating = RATING_LABELS[state.confidence.get(card.id)];
+  el.cardRating.textContent = rating ? `Rated ${rating}` : "Not rated";
   updateStatus();
 }
 
@@ -256,21 +266,28 @@ function flipCard() {
   if (state.isFlipped) trackEvent("flip", "Card flip");
 }
 
-function nextCard() {
-  if (!state.cards.length) return;
-  state.currentIndex = (state.currentIndex + 1) % state.cards.length;
+// Move one card forward (1) or back (-1), wrapping at the ends of the deck.
+function moveCard(step) {
+  const total = state.cards.length;
+  if (!total) return;
+  // Pick the neighbor before any waiting re-sort, so no card is skipped.
+  const target = state.cards[(state.currentIndex + step + total) % total];
+  if (state.sortOrder !== "off" && state.customOrder) {
+    state.cards = applySortOrder(state.fullCards, state.sortOrder);
+    state.customOrder = false;
+  }
+  state.currentIndex = state.cards.indexOf(target);
   state.isFlipped = false;
   renderCard();
   saveProgress();
 }
 
+function nextCard() {
+  moveCard(1);
+}
+
 function previousCard() {
-  if (!state.cards.length) return;
-  state.currentIndex =
-    (state.currentIndex - 1 + state.cards.length) % state.cards.length;
-  state.isFlipped = false;
-  renderCard();
-  saveProgress();
+  moveCard(-1);
 }
 
 function currentCardId() {
@@ -282,11 +299,8 @@ function setConfidence(level) {
   const id = currentCardId();
   if (!id) return;
   state.confidence.set(id, level);
-  if (state.sortOrder !== "off") {
-    state.cards = applySortOrder(state.fullCards, state.sortOrder);
-    // If another card took this one's place, start it on its question.
-    if (currentCardId() !== id) state.isFlipped = false;
-  }
+  // In a sorted deck, the rated card stays put until the student moves on.
+  if (state.sortOrder !== "off") state.customOrder = true;
   renderCard();
   saveProgress();
 }
@@ -308,6 +322,7 @@ function applySortOrder(cards, order) {
 
 function changeSortOrder(order) {
   state.sortOrder = order;
+  state.customOrder = false;
   state.cards = applySortOrder(state.fullCards, order);
   state.currentIndex = 0;
   state.isFlipped = false;
@@ -322,6 +337,10 @@ function shuffleCards() {
     const j = Math.floor(Math.random() * (i + 1));
     [state.cards[i], state.cards[j]] = [state.cards[j], state.cards[i]];
   }
+  // A shuffled deck is no longer sorted, so the menu must not say it is.
+  state.sortOrder = "off";
+  el.sortOrder.value = "off";
+  state.customOrder = true;
   state.currentIndex = 0;
   state.isFlipped = false;
   renderCard();
@@ -339,6 +358,7 @@ function resetProgress() {
   }
   state.confidence = new Map();
   state.sortOrder = "off";
+  state.customOrder = false;
   el.sortOrder.value = "off";
   state.cards = state.fullCards.slice();
   state.currentIndex = 0;
@@ -362,6 +382,7 @@ function saveProgress() {
     lastIndex: state.currentIndex,
     updatedAt: new Date().toISOString(),
   };
+  if (state.customOrder) payload.order = state.cards.map((card) => card.id);
   try {
     localStorage.setItem(storageKey(), JSON.stringify(payload));
   } catch (e) {
@@ -395,9 +416,23 @@ function loadProgress() {
     state.sortOrder = VALID_SORT_ORDERS.has(data.sortOrder) ? data.sortOrder : "off";
     const idx = Number.isInteger(data.lastIndex) ? data.lastIndex : 0;
     state.currentIndex = Math.min(Math.max(idx, 0), state.cards.length - 1);
+    if (Array.isArray(data.order)) restoreOrder(data.order, idx);
   } catch (err) {
     console.warn("Could not load saved progress.");
   }
+}
+
+// Rebuild a saved deck order. The module may have changed since: removed cards
+// drop out and new ones go last. Saves without an order never reach this.
+function restoreOrder(ids, lastIndex) {
+  const places = new Map(ids.map((id, place) => [id, place]));
+  if (!state.fullCards.some((card) => places.has(card.id))) return;
+  const placeOf = (card) => places.get(card.id) ?? ids.length;
+  state.cards = state.fullCards.slice().sort((a, b) => placeOf(a) - placeOf(b));
+  state.customOrder = true;
+  // Stay on the same card even if its position has shifted.
+  const index = state.cards.findIndex((card) => card.id === ids[lastIndex]);
+  if (index !== -1) state.currentIndex = index;
 }
 
 function saveLastSession(courseId, moduleId) {

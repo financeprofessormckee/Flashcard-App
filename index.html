@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Course Flashcards</title>
   <link rel="stylesheet" href="assets/cob-brand.css" />
-  <link rel="stylesheet" href="styles.css?v=3" />
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4" />
+  <script src="app.js?v=4" defer></script>
   <!-- Anonymous, cookieless usage counts (GoatCounter). Replace MYCODE. -->
   <script data-goatcounter="https://epzmckee.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
@@ -60,7 +60,10 @@
 
     <button id="card" type="button" class="card" disabled>
       <span id="cardText" class="card__text" aria-live="polite">Choose a course and module to begin.</span>
-      <span id="cardSide" class="card__side" aria-hidden="true"></span>
+      <span class="card__meta">
+        <span id="cardRating"></span>
+        <span id="cardSide" class="card__side" aria-hidden="true"></span>
+      </span>
     </button>
 
     <section class="btn-group" aria-label="Navigation">
@@ -69,7 +72,8 @@
       <button id="nextBtn" type="button" disabled>Next →</button>
     </section>
 
-    <section class="btn-group" aria-label="Rate your confidence on this card">
+    <section class="btn-group" aria-labelledby="ratingLabel">
+      <p id="ratingLabel" class="btn-group__label">Rate your confidence on this card</p>
       <button id="easyBtn" type="button" class="btn-easy" disabled>Easy</button>
       <button id="mediumBtn" type="button" class="btn-medium" disabled>Medium</button>
       <button id="hardBtn" type="button" class="btn-hard" disabled>Hard</button>
@@ -92,7 +96,7 @@
     <footer class="footer">
       <p>Progress is saved only in this browser. Your instructor cannot see your individual results.</p>
       <p>Anonymous, aggregate usage (visits and card activity) is counted to gauge overall use — no personal data is collected.</p>
-      <p class="footer__hint">Keyboard: ← / → move, Space or Enter flips, 1 = Easy, 2 = Medium, 3 = Hard.</p>
+      <p class="footer__hint">Keyboard: ← / → move, Space or Enter flips, 1 = Easy, 2 = Medium, 3 = Hard. After using a menu or button, first click a blank part of the page or move to the card with Tab or Shift+Tab.</p>
     </footer>
   </main>
 </body>

@@ -102,7 +102,7 @@
 
     {
       "id": "m4-card-024",
-      "front": "In the annuity present value formula, what do C, r, and N represent?",
+      "front": "In the annuity present value formula PV = (C / r) x [1 - 1 / (1 + r)^N], what do C, r, and N represent?",
       "back": "C = equal payment each period, r = rate per period, and N = number of periods."
     },
     {
@@ -150,7 +150,7 @@
     {
       "id": "m4-card-037",
       "front": "How can a financial calculator approximate the value of a perpetuity?",
-      "back": "Set N = 10,000, PMT = C, FV = 0, and solve for PV."
+      "back": "Set N = 10,000, I/Y = the interest rate per period, PMT = C, FV = 0, and solve for PV."
     },
 
     {

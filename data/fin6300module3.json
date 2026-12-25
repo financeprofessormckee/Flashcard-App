@@ -51,7 +51,7 @@
     {
       "id": "m3-card-011",
       "front": "Why is a nominal return of 11.3% with 5% inflation only a 6% real return?",
-      "back": "Inflation erodes 5% of purchasing power, so the investor gains only 6% in real terms."
+      "back": "Inflation erodes purchasing power, so divide instead of subtracting: 1.113 / 1.05 - 1 = 0.06, or a 6% gain in real terms."
     },
     {
       "id": "m3-card-012",
