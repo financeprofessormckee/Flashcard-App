@@ -561,13 +561,11 @@ function handleKeydown(e) {
       flipCard();
       break;
     case "1":
-      setConfidence("easy");
-      break;
     case "2":
-      setConfidence("medium");
-      break;
     case "3":
-      setConfidence("hard");
+      // Character shortcuts belong to the focused card. Rate once per press.
+      if (document.activeElement !== el.card || e.repeat || e.shiftKey || e.isComposing) return;
+      setConfidence({ "1": "easy", "2": "medium", "3": "hard" }[e.key]);
       break;
     default:
       break;

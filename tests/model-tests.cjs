@@ -176,11 +176,19 @@ async function checkKeyboard() {
   equal([elements.cardText.textContent, elements.cardSide.textContent], ['d', 'Question'],
     'Enter turns back to the question');
 
-  press(app, '1');
+  for (const active of [undefined, { tagName: 'A' }, elements.nextBtn, elements.easyBtn]) {
+    press(app, '1', active);
+    equal(ratings(elements), ['Easy: 0', 'Medium: 0', 'Hard: 0'], 'Only the focused card accepts digits');
+  }
+  for (const flag of ['repeat', 'shiftKey', 'ctrlKey', 'altKey', 'metaKey', 'isComposing']) {
+    press(app, '2', elements.card, { [flag]: true });
+    equal(ratings(elements), ['Easy: 0', 'Medium: 0', 'Hard: 0'], 'Ignore rating with ' + flag);
+  }
+  press(app, '1', elements.card);
   press(app, 'ArrowRight');
-  press(app, '2');
+  press(app, '2', elements.card);
   press(app, 'ArrowRight');
-  press(app, '3');
+  press(app, '3', elements.card);
   equal(ratings(elements), ['Easy: 1', 'Medium: 1', 'Hard: 1'], '1, 2 and 3 rate Easy, Medium and Hard');
   equal(JSON.parse(storage.get(progressKey)).confidence, { d: 'easy', a: 'medium', b: 'hard' },
     'Keyboard ratings are saved by card ID');
@@ -582,8 +590,8 @@ async function checkRatingLabels() {
 
   equal(/<section[^>]*aria-labelledby="ratingLabel">\s*<p id="ratingLabel"[^>]*>Rate your confidence on this card<\/p>/.test(html), true,
     'The rating buttons have a visible label, which also names their group');
-  equal(/Keyboard:.*After using a menu or button, first click a blank part of the page or move to the card with Tab or Shift\+Tab\./.test(html),
-    true, 'The keyboard line says how to leave a menu or button');
+  equal(/Keyboard:.*Tab or Shift\+Tab to focus the card\. While the card has focus,.*1 = Easy, 2 = Medium, 3 = Hard/.test(html),
+    true, 'The keyboard line says where digit shortcuts work');
   // Below 560px a flip must not move the buttons; the layout itself is checked in a browser.
   equal(/@media \(max-width: 559\.98px\) \{\s*\.card \{\s*min-height: 370px;/.test(read('styles.css')), true,
     'Phones keep a card height that fits every answer');

@@ -24,8 +24,8 @@ personal or identifying information.
 - **Reset module** to clear progress for the current module.
 - Progress persists across visits via `localStorage`.
 - **Dark mode** toggle (remembers your choice; defaults to your system setting).
-- **Keyboard shortcuts:** `←` / `→` move, `Space` or `Enter` flips, `K` = Knew it,
-  `J` = Needs review.
+- **Keyboard shortcuts:** `←` / `→` move, `Space` or `Enter` flips, and with the card focused,
+  `1` = Easy, `2` = Medium, `3` = Hard.
 - Accessible: real buttons, labeled dropdowns, `aria-live` status, visible focus rings,
   mobile-friendly layout.
 
