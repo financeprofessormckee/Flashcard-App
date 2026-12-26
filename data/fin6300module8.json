@@ -91,7 +91,7 @@
     {
       "id": "m8-card-019",
       "front": "When can IRR fail?",
-      "back": "IRR can fail with sign-change cash flows because it can produce multiple solutions."
+      "back": "IRR can fail when cash flows change sign more than once, because the project can then have more than one IRR."
     },
     {
       "id": "m8-card-020",

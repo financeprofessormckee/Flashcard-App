@@ -25,7 +25,7 @@
     { "id": "m2-card-021", "front": "Who uses financial ratios, and why?", "back": "Managers use them to evaluate performance and identify improvements, investors use them to decide whether to invest, and regulators use them to verify compliance." },
     { "id": "m2-card-022", "front": "Why do ratios make financial statement analysis more useful?", "back": "Ratios make comparisons feasible and help evaluate current performance and predict future performance." },
     { "id": "m2-card-023", "front": "What does the income statement report?", "back": "The income statement summarizes a firm's revenues and expenses over a period of time, such as a quarter or fiscal year." },
-    { "id": "m2-card-024", "front": "What does revenue mean in the income statement?", "back": "Revenue reflects cash inflows from the firm's business activities, though adjustments may be needed." },
+    { "id": "m2-card-024", "front": "What does revenue mean in the income statement?", "back": "Revenue is what the firm earns from its business activities during the period. Some of it may not have been received as cash yet, as when accounts receivable increases." },
     { "id": "m2-card-025", "front": "What are expenses in the income statement?", "back": "Expenses are costs recognized during the period to generate revenue." },
     { "id": "m2-card-026", "front": "What is net income?", "back": "Net income is the amount left after expenses are subtracted from revenue." },
     { "id": "m2-card-027", "front": "What does the balance sheet report?", "back": "The balance sheet reports a firm's assets, liabilities, and equity at a single point in time." },

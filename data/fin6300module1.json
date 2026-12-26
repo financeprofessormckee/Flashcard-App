@@ -50,7 +50,7 @@
     {
       "id": "m1-card-010",
       "front": "Why is direct transfer considered the least effective method of capital transfer?",
-      "back": "It is a more expensive and difficult method for matching savers and borrowers."
+      "back": "Without an intermediary, savers must find creditworthy borrowers on their own, so they face higher search costs and information asymmetry."
     },
     {
       "id": "m1-card-011",
@@ -119,7 +119,7 @@
     },
     {
       "id": "m1-card-024",
-      "front": "Why does indirect transfer have a higher cost?",
+      "front": "Why does a firm pay fees in an indirect transfer?",
       "back": "The financial company must be compensated for its services."
     },
     {
